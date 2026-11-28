@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClearCut AI — Instant Background Remover</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #faf8f5;
+      --bg-card: #ffffff;
+      --primary: #6b1d2f;
+      --primary-hover: #521422;
+      --accent-soft: #fdf2f4;
+      --text-main: #1f1a1c;
+      --text-muted: #6b6366;
+      --border-light: #e6dfe1;
+      --shadow: 0 24px 50px -18px rgba(107, 29, 47, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(107, 29, 47, 0.06), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(244, 166, 184, 0.14), transparent 45%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 44px 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 740px;
+      text-align: center;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 30px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      border: 1px solid #f2d4dc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(107, 29, 47, 0.04);
+    }
+
+    .header h1 {
+      font-size: 2.7rem;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      margin-bottom: 10px;
+    }
+
+    .header h1 span {
+      color: var(--primary);
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.55;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 26px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Upload Zone */
+    .upload-area {
+      border: 2px dashed #d6c5ca;
+      border-radius: 20px;
+      padding: 56px 24px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--accent-soft);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+      border-color: var(--primary);
+      background: #fbe7ec;
+      transform: translateY(-2px);
+    }
+
+    .upload-icon {
+      width: 72px;
+      height: 72px;
+      background: #ffffff;
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(107, 29, 47, 0.1);
+      margin-bottom: 4px;
+    }
+
+    .upload-icon svg {
+      width: 34px;
+      height: 34px;
+    }
+
+    /* Buttons */
+    .primary-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 13px 28px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 18px rgba(107, 29, 47, 0.18);
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .secondary-btn {
+      background: #f5f0f2;
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 11px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      background: #ece4e7;
+      border-color: #d4c6cb;
+    }
+
+    .secondary-btn.holding,
+    .secondary-btn.active-toggle {
+      background: var(--accent-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .sub-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Sample Strip Inside Card */
+    .sample-row {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px dashed #e5d7db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .sample-row span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .sample-chip {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .sample-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--accent-soft);
+    }
+
+    /* Processing View */
+    .processing-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .preview-wrapper {
+      position: relative;
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.09);
+    }
+
+    .preview-wrapper img {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      filter: brightness(0.84);
+    }
+
+    /* Scanning Laser Animation */
+    .scan-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #ff4d79, #ffffff, #ff4d79, transparent);
+      box-shadow: 0 0 16px 4px rgba(255, 77, 121, 0.75);
+      animation: scan 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scan {
+      0% { top: 0%; }
+      50% { top: 98%; }
+      100% { top: 0%; }
+    }
+
+    .loader-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .loader-info p {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Result View */
+    .result-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .result-left-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .result-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .format-select {
+      background: #f5f0f2;
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      padding: 12px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .format-select:hover,
+    .format-select:focus {
+      border-color: var(--primary);
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+
+    .result-canvas {
+      position: relative;
+      width: 100%;
+      min-height: 310px;
+      max-height: 440px;
+      border-radius: 16px;
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 16px;
+      transition: background 0.25s ease;
+    }
+
+    .result-canvas img {
+      max-width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border-radius: 8px;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .result-canvas img.with-shadow {
+      filter: drop-shadow(0 14px 22px rgba(17, 24, 39, 0.28));
+    }
+
+    .compare-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      background: rgba(31, 26, 28, 0.82);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Transparent Checkerboard Grid */
+    .checkerboard {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    /* Toolbar Below Canvas */
+    .result-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #faf6f7;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .bg-options {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .bg-options span,
+    .zoom-controls span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .color-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--border-light);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .color-dot:hover {
+      transform: scale(1.12);
+    }
+
+    .color-dot.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary);
+    }
+
+    .custom-color-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .custom-color-label input[type="color"] {
+      width: 18px;
+      height: 18px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Features Grid Below Card */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 28px;
+      text-align: left;
+    }
+
+    .feature-item {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px -12px rgba(107, 29, 47, 0.06);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .feature-item:hover {
+      transform: translateY(-3px);
+      border-color: #dec9cf;
+    }
+
+    .feature-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .feature-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Long Editorial Info Section */
+    .info-section {
+      margin-top: 24px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 26px 30px;
+      text-align: left;
+      box-shadow: 0 12px 30px -16px rgba(107, 29, 47, 0.08);
+    }
+
+    .info-section h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .info-section p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+
+    /* Quick Tips Strip */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .tip-card {
+      background: #fdf9fa;
+      border: 1px solid #ede2e5;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .tip-card strong {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .tip-card span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .features-grid,
+      .tips-grid {
+        grid-template-columns: 1fr;
+      }
+      .card, .info-section {
+        padding: 24px 20px;
+      }
+      .header h1 {
+        font-size: 2.15rem;
+      }
+      .result-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <header class="header">
+      <span class="badge">✨ Browser-Powered AI Studio</span>
+      <h1>ClearCut <span>AI</span></h1>
+      <p>Remove image backgrounds automatically in seconds — 100% free, crisp edges, and completely private.</p>
+    </header>
+
+    <section class="card">
+      <!-- 1. Upload View -->
+      <div id="upload-view">
+        <div id="drop-zone" class="upload-area">
+          <input type="file" id="image-input" accept="image/*" style="display: none;">
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </div>
+          <button type="button" id="select-btn" class="primary-btn">Select Image</button>
+          <span class="sub-text">or drag and drop an image here (PNG, JPG, WEBP)</span>
+        </div>
+
+        <!-- Quick Demo Samples -->
+        <div class="sample-row">
+          <span>Quick test demos:</span>
+          <button type="button" class="sample-chip" data-sample="badge">🏷️ Brand Badge</button>
+          <button type="button" class="sample-chip" data-sample="orb">🌸 Pastel Orb</button>
+          <button type="button" class="sample-chip" data-sample="star">⭐ Maroon Star</button>
+        </div>
+      </div>
+
+      <!-- 2. Processing View -->
+      <div id="processing-view" class="processing-area hidden">
+        <div class="preview-wrapper">
+          <img id="processing-preview" src="" alt="Processing image">
+          <div class="scan-line"></div>
+        </div>
+        <div class="loader-info">
+          <div class="spinner"></div>
+          <p id="status-text">Removing background...</p>
+          <span class="sub-text">First run may take a few seconds to load AI model</span>
+        </div>
+      </div>
+
+      <!-- 3. Result View -->
+      <div id="result-view" class="result-area hidden">
+        <div class="result-header">
+          <div class="result-left-actions">
+            <button type="button" id="reset-btn" class="secondary-btn">+ New Image</button>
+            <button type="button" id="compare-btn" class="secondary-btn" title="Press and hold to view original">👁️ Hold Original</button>
+            <button type="button" id="shadow-btn" class="secondary-btn" title="Toggle soft drop shadow">🌫️ Shadow</button>
+          </div>
+          <div class="result-right-actions">
+            <select id="format-select" class="format-select" title="Choose output format">
+              <option value="png">PNG</option>
+              <option value="jpg">JPG</option>
+            </select>
+            <a id="download-btn" class="primary-btn" download="bg-removed.png">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="result-canvas checkerboard" id="result-canvas">
+          <span id="compare-badge" class="compare-tag hidden">Original Image</span>
+          <img id="result-image" src="" alt="Background Removed">
+        </div>
+
+        <div class="result-toolbar">
+          <div class="bg-options">
+            <span>Backdrop:</span>
+            <button type="button" class="color-dot checkerboard active" data-bg="checkerboard" title="Transparent"></button>
+            <button type="button" class="color-dot" style="background: #ffffff;" data-bg="#ffffff" title="White"></button>
+            <button type="button" class="color-dot" style="background: #111827;" data-bg="#111827" title="Black"></button>
+            <button type="button" class="color-dot" style="background: #fce7f3;" data-bg="#fce7f3" title="Soft Blush"></button>
+            <button type="button" class="color-dot" style="background: #e0e7ff;" data-bg="#e0e7ff" title="Soft Indigo"></button>
+            <label class="custom-color-label" title="Pick any custom background color">
+              <span>Custom</span>
+              <input type="color" id="custom-color-picker" value="#f5d0d8">
+            </label>
+          </div>
+
+          <div class="zoom-controls">
+            <span>Zoom:</span>
+            <button type="button" class="mini-btn" id="zoom-out-btn">−</button>
+            <button type="button" class="mini-btn" id="zoom-reset-btn">100%</button>
+            <button type="button" class="mini-btn" id="zoom-in-btn">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Highlights Section -->
+    <section class="features-grid">
+      <div class="feature-item">
+        <div class="feature-title">⚡ Instant Cutouts</div>
+        <p class="feature-desc">Smart subject detection isolates portraits, products, and logos cleanly.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-title">🔒 100% Private</div>
+        <p class="feature-desc">Your photos never leave your device—all AI processing runs right in your browser.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-title">🎨 HD Transparent PNG</div>
+        <p class="feature-desc">Preview on custom backdrop colors and export lossless PNGs with one click.</p>
+      </div>
+    </section>
+
+    <!-- Long Editorial Info Section -->
+    <section class="info-section">
+      <h2>About ClearCut AI</h2>
+      <p>
+        ClearCut AI is built to make background removal effortless, fast, and accessible right inside your web browser without complicated editing software or external servers. Whether you are preparing clean product mockups for an online store, isolating a subject for social media graphics, refining brand visuals, or creating transparent cutouts for presentations and design layouts, the tool automatically separates the main subject from its surroundings while keeping edges smooth and natural. Before downloading, you can inspect your cutout against a transparent checkerboard grid, test solid studio tones, pick any custom color, toggle a soft studio drop shadow, zoom in on fine details, or press and hold the original comparison button to verify every edge before exporting a crisp PNG or JPG file ready for immediate use.
+      </p>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <strong>💡 Best Results Tip</strong>
+          <span>Use clear, well-lit photos where the main subject stands out distinctly from the background.</span>
+        </div>
+        <div class="tip-card">
+          <strong>⚡ Faster Next Runs</strong>
+          <span>After the initial browser AI model loads once, follow-up cutouts process even quicker.</span>
+        </div>
+        <div class="tip-card">
+          <strong>🖼️ Ready-to-Use PNG</strong>
+          <span>Exported files keep full transparency so you can drop them straight into Canva, Figma, or web layouts.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { removeBackground } from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm';
+
+    const uploadView = document.getElementById('upload-view');
+    const dropZone = document.getElementById('drop-zone');
+    const processingView = document.getElementById('processing-view');
+    const resultView = document.getElementById('result-view');
+
+    const imageInput = document.getElementById('image-input');
+    const selectBtn = document.getElementById('select-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const compareBtn = document.getElementById('compare-btn');
+    const shadowBtn = document.getElementById('shadow-btn');
+    const compareBadge = document.getElementById('compare-badge');
+    const formatSelect = document.getElementById('format-select');
+    const downloadBtn = document.getElementById('download-btn');
+    const customColorPicker = document.getElementById('custom-color-picker');
+
+    const zoomInBtn = document.getElementById('zoom-in-btn');
+    const zoomOutBtn = document.getElementById('zoom-out-btn');
+    const zoomResetBtn = document.getElementById('zoom-reset-btn');
+
+    const processingPreview = document.getElementById('processing-preview');
+    const statusText = document.getElementById('status-text');
+    const resultImage = document.getElementById('result-image');
+    const resultCanvas = document.getElementById('result-canvas');
+    const colorDots = document.querySelectorAll('.color-dot');
+    const sampleChips = document.querySelectorAll('.sample-chip');
+
+    let currentPngUrl = null;
+    let currentJpgUrl = null;
+    let currentOriginalUrl = null;
+    let currentBaseName = 'bg-removed';
+    let currentZoom = 1;
+    let shadowEnabled = false;
+
+    selectBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      imageInput.click();
+    });
+
+    dropZone.addEventListener('click', () => {
+      imageInput.click();
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) {
+        processImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    imageInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        processImageFile(e.target.files[0]);
+      }
+    });
+
+    sampleChips.forEach(chip => {
+      chip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const type = chip.dataset.sample;
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = type === 'orb' ? '#e6f4ea' : type === 'star' ? '#fff7ed' : '#f3e8ff';
+        ctx.fillRect(0, 0, 512, 512);
+
+        if (type === 'badge') {
+          ctx.fillStyle = '#6b1d2f';
+          ctx.beginPath();
+          ctx.arc(256, 256, 145, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 48px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('CC AI', 256, 256);
+        } else if (type === 'orb') {
+          const grad = ctx.createRadialGradient(210, 200, 30, 256, 256, 150);
+          grad.addColorStop(0, '#ff8fab');
+          grad.addColorStop(1, '#6b1d2f');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(256, 256, 150, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#6b1d2f';
+          ctx.beginPath();
+          const spikes = 5, outerRadius = 160, innerRadius = 75;
+          for (let i = 0; i < spikes * 2; i++) {
+            const r = i % 2 === 0 ? outerRadius : innerRadius;
+            const angle = (i * Math.PI) / spikes - Math.PI / 2;
+            const x = 256 + Math.cos(angle) * r;
+            const y = 256 + Math.sin(angle) * r;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const sampleFile = new File([blob], `sample-${type}.png`, { type: 'image/png' });
+            processImageFile(sampleFile);
+          }
+        }, 'image/png');
+      });
+    });
+
+    function applyTransform() {
+      resultImage.style.transform = `scale(${currentZoom})`;
+      zoomResetBtn.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    zoomInBtn.addEventListener('click', () => {
+      currentZoom = Math.min(2, +(currentZoom + 0.2).toFixed(2));
+      applyTransform();
+    });
+
+    zoomOutBtn.addEventListener('click', () => {
+      currentZoom = Math.max(0.6, +(currentZoom - 0.2).toFixed(2));
+      applyTransform();
+    });
+
+    zoomResetBtn.addEventListener('click', () => {
+      currentZoom = 1;
+      applyTransform();
+    });
+
+    shadowBtn.addEventListener('click', () => {
+      shadowEnabled = !shadowEnabled;
+      resultImage.classList.toggle('with-shadow', shadowEnabled);
+      shadowBtn.classList.toggle('active-toggle', shadowEnabled);
+    });
+
+    function createJpgFromPngUrl(pngUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || img.width;
+          canvas.height = img.naturalHeight || img.height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob((jpgBlob) => {
+            resolve(jpgBlob ? URL.createObjectURL(jpgBlob) : pngUrl);
+          }, 'image/jpeg', 0.92);
+        };
+        img.src = pngUrl;
+      });
+    }
+
+    function updateDownloadFormat() {
+      const fmt = formatSelect.value;
+      if (fmt === 'jpg' && currentJpgUrl) {
+        downloadBtn.href = currentJpgUrl;
+        downloadBtn.download = `${currentBaseName}-no-bg.jpg`;
+        downloadBtn.textContent = 'Download JPG';
+      } else if (currentPngUrl) {
+        downloadBtn.href = currentPngUrl;
+        downloadBtn.download = `${currentBaseName}-no-bg.png`;
+        downloadBtn.textContent = 'Download PNG';
+      }
+    }
+
+    formatSelect.addEventListener('change', updateDownloadFormat);
+
+    async function processImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        alert('Please select a valid image file (PNG, JPG, WEBP).');
+        return;
+      }
+
+      if (currentOriginalUrl) URL.revokeObjectURL(currentOriginalUrl);
+      currentOriginalUrl = URL.createObjectURL(file);
+
+      processingPreview.src = currentOriginalUrl;
+      statusText.textContent = 'Removing background...';
+
+      uploadView.classList.add('hidden');
+      resultView.classList.add('hidden');
+      processingView.classList.remove('hidden');
+
+      try {
+        const blob = await removeBackground(file, {
+          progress: (key) => {
+            if (key.includes('fetch')) {
+              statusText.textContent = 'Loading AI engine...';
+            } else if (key.includes('compute')) {
+              statusText.textContent = 'Cutting out subject...';
+            }
+          }
+        });
+
+        if (currentPngUrl) URL.revokeObjectURL(currentPngUrl);
+        if (currentJpgUrl) URL.revokeObjectURL(currentJpgUrl);
+
+        currentPngUrl = URL.createObjectURL(blob);
+        currentJpgUrl = await createJpgFromPngUrl(currentPngUrl);
+        currentBaseName = file.name.replace(/\.[^/.]+$/, '');
+
+        resultImage.src = currentPngUrl;
+        formatSelect.value = 'png';
+        updateDownloadFormat();
+
+        currentZoom = 1;
+        applyTransform();
+        shadowEnabled = false;
+        resultImage.classList.remove('with-shadow');
+        shadowBtn.classList.remove('active-toggle');
+
+        setPreviewBackground('checkerboard');
+        colorDots.forEach(dot => dot.classList.remove('active'));
+        colorDots[0].classList.add('active');
+        compareBadge.classList.add('hidden');
+
+        processingView.classList.add('hidden');
+        resultView.classList.remove('hidden');
+      } catch (error) {
+        console.error('Background removal error:', error);
+        alert('Could not process this image. Please try another photo.');
+        resetToUpload();
+      }
+    }
+
+    const showOriginal = () => {
+      if (!currentOriginalUrl || !currentPngUrl) return;
+      resultImage.src = currentOriginalUrl;
+      compareBadge.classList.remove('hidden');
+      compareBtn.classList.add('holding');
+    };
+
+    const showCutout = () => {
+      if (!currentPngUrl) return;
+      resultImage.src = currentPngUrl;
+      compareBadge.classList.add('hidden');
+      compareBtn.classList.remove('holding');
+    };
+
+    compareBtn.addEventListener('mousedown', showOriginal);
+    compareBtn.addEventListener('mouseup', showCutout);
+    compareBtn.addEventListener('mouseleave', showCutout);
+    compareBtn.addEventListener('touchstart', (e) => { e.preventDefault(); showOriginal(); });
+    compareBtn.addEventListener('touchend', showCutout);
+
+    colorDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        colorDots.forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        setPreviewBackground(dot.dataset.bg);
+      });
+    });
+
+    customColorPicker.addEventListener('input', (e) => {
+      colorDots.forEach(d => d.classList.remove('active'));
+      setPreviewBackground(e.target.value);
+    });
+
+    function setPreviewBackground(bgValue) {
+      if (bgValue === 'checkerboard') {
+        resultCanvas.classList.add('checkerboard');
+        resultCanvas.style.backgroundColor = '';
+      } else {
+        resultCanvas.classList.remove('checkerboard');
+        resultCanvas.style.backgroundColor = bgValue;
+      }
+    }
+
+    function resetToUpload() {
+      imageInput.value = '';
+      currentZoom = 1;
+      applyTransform();
+      shadowEnabled = false;
+      resultImage.classList.remove('with-shadow');
+      shadowBtn.classList.remove('active-toggle');
+      compareBtn.classList.remove('holding');
+      compareBadge.classList.add('hidden');
+      processingView.classList.add('hidden');
+      resultView.classList.add('hidden');
+      uploadView.classList.remove('hidden');
+    }
+
+    resetBtn.addEventListener('click', resetToUpload);
+  </script>
+</body>
+</html>
